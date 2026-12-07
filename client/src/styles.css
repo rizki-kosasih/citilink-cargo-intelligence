@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+body {
+  @apply text-ink antialiased;
+  font-family: Inter, Lato, system-ui, 'Segoe UI', sans-serif; font-feature-settings: 'cv11', 'ss01';
+  /* soft modern canvas: mint glow top-left, lavender glow top-right */
+  background:
+    radial-gradient(1100px 520px at 4% -8%, rgba(190, 242, 214, .75) 0%, transparent 62%),
+    radial-gradient(900px 480px at 100% 0%, rgba(205, 214, 255, .75) 0%, transparent 58%),
+    radial-gradient(800px 500px at 50% 110%, rgba(255, 226, 205, .45) 0%, transparent 60%),
+    #EEF2F8;
+  background-attachment: fixed;
+}
+.tabular-nums { font-variant-numeric: tabular-nums; }
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-thumb { background: #C8D2E2; border-radius: 9px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: #AEBBD0; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+/* globe stage: deep, glassy gradient so the planet and routes glow */
+.globe-panel { background: radial-gradient(ellipse at 50% 42%, #FFFFFF 0%, #EAF7F1 42%, #D5EBE6 70%, #CBD9F2 100%); }
+.globe-label { font: 600 10.5px/1 Inter, system-ui, sans-serif; color: #fff; background: linear-gradient(135deg, rgba(15, 42, 32, .85), rgba(11, 122, 87, .85)); padding: 3px 6px; border-radius: 999px; transform: translateY(-14px); white-space: nowrap; transition: opacity .25s; letter-spacing: .02em; }
+.fade-in { animation: fade .4s ease-out; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* tables never push the page wider than the viewport */
+.scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.scroll-x > table { min-width: 100%; }
+/* thin scrollbar for inner lists */
+.thin-scroll { scrollbar-width: thin; scrollbar-color: #C8D2E2 transparent; }
+@media (max-width: 640px) {
+  .globe-label { font-size: 9.5px; padding: 2px 5px; }
+}
+
+/* grid/flex children may shrink below their content so charts and tables never blow the layout out */
+.grid > *, .flex > .min-w-0 { min-width: 0; }
+
+/* ---------- News ticker ---------- */
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-track { display: flex; width: max-content; animation: ticker var(--ticker-dur, 90s) linear infinite; }
+.ticker-wrap:hover .ticker-track, .ticker-wrap:focus-within .ticker-track, .ticker-paused .ticker-track { animation-play-state: paused; }
+.ticker-mask { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%); }
+@media (prefers-reduced-motion: reduce) { .ticker-track { animation-duration: 400s; } }
+
+/* ---------- Chat markdown ---------- */
+.md { font-size: 13px; line-height: 1.6; color: #12261E; overflow-wrap: anywhere; }
+.md p { margin: 0 0 .55em; } .md p:last-child { margin-bottom: 0; }
+.md h1, .md h2, .md h3, .md h4 { font-weight: 700; margin: .7em 0 .35em; line-height: 1.3; }
+.md h1 { font-size: 16px; } .md h2 { font-size: 15px; } .md h3, .md h4 { font-size: 13.5px; }
+.md ul, .md ol { margin: .2em 0 .6em; padding-left: 1.3em; } .md ul { list-style: disc; } .md ol { list-style: decimal; } .md li { margin: .15em 0; }
+.md code { background: #EEF2F7; border-radius: 5px; padding: .08em .35em; font-size: 12px; font-family: ui-monospace, Consolas, monospace; }
+.md pre { background: #0F2A20; color: #E8F5EE; border-radius: 12px; padding: 10px 12px; overflow-x: auto; margin: .5em 0; }
+.md pre code { background: none; padding: 0; color: inherit; }
+.md table { border-collapse: collapse; margin: .5em 0; font-size: 12px; display: block; overflow-x: auto; max-width: 100%; }
+.md th, .md td { border: 1px solid #E6EAF2; padding: 4px 8px; text-align: left; white-space: nowrap; } .md th { background: #F3F6FB; font-weight: 600; }
+.md a { color: #0B9A57; text-decoration: underline; } .md blockquote { border-left: 3px solid #12B76A; padding-left: 10px; color: #6B7A86; margin: .5em 0; }
+.md hr { border: 0; border-top: 1px solid #E6EAF2; margin: .8em 0; }
+.caret::after { content: '▍'; animation: blink 1s steps(2) infinite; color: #12B76A; margin-left: 1px; }
+@keyframes blink { to { opacity: 0; } }

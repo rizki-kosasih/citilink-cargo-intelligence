@@ -1,0 +1,14 @@
+# Data Merging Rules
+
+1. **Structure family first.** A dataset joins the analytical model only if its mapping covers the six fields of the flown AWB-leg model: AWB, flown date, flight no, leg origin, leg destination, chargeable weight → family `FLOWN_AWB_LEG`. Otherwise it is stored (original file + records) with status `INCOMPATIBLE` and is **never merged**.
+2. **Column differences are normal.** July (45 columns) and August (33 columns) map to the same canonical model; fields missing in one file are `null` for that file and listed as `NOT_IN_SOURCE` in validation. No column is silently dropped — unmapped non-empty values go to `records.extras`.
+3. **Dataset metadata remains separate from record-level business classification.** Reporting month/year and `scope_class` remain upload metadata (editable, never inferred from the file name). The analytical business-category filter is instead based on each record's source `Status Route` value, normalized to DOM1, DOM2, INTERNATIONAL, or UNMAPPED.
+4. **Reporting period.** Each record inherits its dataset's reporting month. Flown dates outside that month are flagged `OUT_OF_PERIOD` (0 rows in Jul/Aug).
+5. **Identical file** (same SHA-256) is blocked unless the user explicitly allows a re-import.
+6. **Overlapping rows across datasets.** A row whose AWB + flight + flown date + leg + chargeable weight already exists in another ACTIVE dataset is flagged `CROSS_DATASET_DUP` and excluded from KPIs (tested: re-uploading 400 August rows as CSV → 396 excluded; the 4 altered rows kept and flagged).
+7. **AWBs spanning months.** 149 AWBs have legs in both July and August (e.g. flown 31 Jul and 1 Aug). In a single-month view the AWB counts in that month; in combined views it is counted once and its weight once (`max` of the AWB weight).
+8. **Transit AWBs.** Leg records are all kept. AWB-level weight is taken once from `basic_fare`; revenue is leg-level and additive.
+9. **Agents.** One agent per AWB in source; if a future file has conflicting agents across legs, the AWB is flagged `AWB_MULTIPLE_AGENTS` and attributed to the agent on the `basic_fare` row (no splitting of full revenue/weight to several agents).
+10. **Currency.** Revenue is kept in IDR. USD = IDR ÷ the dataset's own rate (never a single rate across months). More than one rate inside a dataset raises `MULTIPLE_USD_RATES`.
+11. **Category combination.** "All Cargo" includes all eligible records in the compatible family, across DOM1, DOM2, INTERNATIONAL, and UNMAPPED source Status Route categories. A future dataset with a different grain (e.g. booking-level, capacity) would be a different family and would not be combined.
+12. **Archiving** removes a dataset from analytics without deleting anything; hard delete requires an explicit confirmation and keeps the original file.

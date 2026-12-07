@@ -1,0 +1,7 @@
+{
+  "note": "Initial datasets imported automatically on first start (when the database has no datasets). Metadata was set after auditing the workbook contents, not from the file names.",
+  "datasets": [
+    { "file": "Cargo_July_2026.xlsx", "name": "Citilink Flown Cargo — July 2026", "business_category": "Flown Cargo (AWB leg level)", "scope_class": "MIXED", "period_year": 2026, "period_month": 7, "data_source": "Citilink Cargo system export (uploaded workbook)", "notes": "Contains domestic and international QG flight legs. 79,688 leg records." },
+    { "file": "Cargo_August_2026.xlsx", "name": "Citilink Flown Cargo — August 2026", "business_category": "Flown Cargo (AWB leg level)", "scope_class": "MIXED", "period_year": 2026, "period_month": 8, "data_source": "Citilink Cargo system export (uploaded workbook)", "notes": "Contains domestic and international QG flight legs. 76,211 leg records. BDO-origin routes have Status Route = 0 in source." }
+  ]
+}
