@@ -1,4 +1,4 @@
-import express from 'express';
+﻿import express from 'express';
 import multer from 'multer';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -19,6 +19,23 @@ import { AIRPORT_SOURCE, airportTable, invalidateAirports } from '../reference/a
 import { validationMarkdown } from '../validationReport.js';
 
 export const api = express.Router();
+// Public demo protection: block all data-changing operations.
+api.use((req, res, next) => {
+  if (process.env.DEMO_READ_ONLY !== 'true') return next();
+
+  const blocked =
+    (req.method === 'POST' && /^\/datasets\/(analyze|commit)(\/|$)/.test(req.path)) ||
+    (['PATCH', 'DELETE'].includes(req.method) && /^\/datasets\/\d+$/.test(req.path)) ||
+    (req.method === 'PUT' && ['/mappings/status-route', '/mappings/airports'].includes(req.path));
+
+  if (blocked) {
+    return res.status(403).json({
+      error: 'Public demo is read-only. Data modification is disabled.'
+    });
+  }
+
+  next();
+});
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 80 * 1024 * 1024 } });
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const filtersOf = (req) => (req.body && typeof req.body.filters === 'object' && req.body.filters) || {};
@@ -208,3 +225,4 @@ api.use((err, req, res, next) => {
   console.error('[api error]', err);
   res.status(err.status || 500).json({ error: err.message || 'Server error' });
 });
+

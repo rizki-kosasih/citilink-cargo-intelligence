@@ -1,4 +1,4 @@
-import express from 'express';
+﻿import express from 'express';
 import compression from 'compression';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,9 +27,10 @@ if (fs.existsSync(CLIENT_DIST)) {
 } else {
   app.get('/', (req, res) => res.type('text').send('Frontend not built yet. Run: npm run build   (or use npm run dev and open http://localhost:5173)'));
 }
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`\n  CITILINK CARGO INTELLIGENCE running at  http://localhost:${PORT}`);
   const st = llmStatus();
   console.log(`  AI assistant: ${st.chain.join(' -> ') || 'rule-based only'}  (model: ${st.model})\n`);
   startNewsScheduler();
 });
+
